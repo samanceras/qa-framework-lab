@@ -1,8 +1,13 @@
 <!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
-<suite name="QA Framework Suite">
-    <test name="Smoke Tests">
-        <classes>
-            <class name="com.framework.lab.tests.LoginTest"/>
-        </classes>
+<suite name="QA Framework Suite" parallel="classes" thread-count="3">
+    <test name="UI Tests">
+        <packages>
+            <package name="com.framework.lab.tests"/>
+        </packages>
+    </test>
+    <test name="API Tests">
+        <packages>
+            <package name="com.framework.lab.api"/>
+        </packages>
     </test>
 </suite>
