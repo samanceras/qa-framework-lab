@@ -1,35 +1,47 @@
 package com.framework.lab.base;
 
+import com.framework.lab.config.ConfigReader;
+import com.framework.lab.utils.WaitUtils;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 
-public class BasePage {
+public abstract class BasePage {
 
-    protected WebDriver driver;
+    protected final WebDriver driver;
+    protected final WaitUtils waits;
 
-    public BasePage(WebDriver driver){
+    protected BasePage(WebDriver driver) {
         this.driver = driver;
+        this.waits = new WaitUtils(driver);
     }
 
-    protected WebElement find(By locator){
-        return driver.findElement(locator);
+    /** Relative path of the page, e.g. "/login". */
+    protected abstract String path();
+
+    public void open() {
+        driver.get(ConfigReader.getBaseUrl() + path());
     }
 
-    protected void type(By locator, String text){
-        find(locator).sendKeys(text);
+    protected WebElement find(By locator) {
+        return waits.visible(locator);
     }
 
-    protected void click(By locator){
-        find(locator).click();
+    protected void type(By locator, String text) {
+        WebElement element = find(locator);
+        element.clear();
+        element.sendKeys(text);
     }
 
-    protected String getPageTitle(){
-        return driver.getTitle();
+    protected void click(By locator) {
+        waits.clickable(locator).click();
     }
 
-    protected void openUrl(String url){
-        driver.get(url);
+    protected String textOf(By locator) {
+        return find(locator).getText().trim();
     }
 
+    public String getCurrentUrl() {
+        return driver.getCurrentUrl();
+    }
 }

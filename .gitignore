@@ -37,3 +37,10 @@ build/
 
 ### Mac OS ###
 .DS_Store
+### IntelliJ (whole folder) ###
+.idea/
+
+### Allure ###
+allure-results/
+allure-report/
+screenshots/

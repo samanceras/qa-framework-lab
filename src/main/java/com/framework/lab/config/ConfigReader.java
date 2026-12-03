@@ -4,34 +4,53 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;
 
-public class ConfigReader {
-    private static final Properties properties = new Properties();
+/**
+ * Reads config.properties. System properties (-Dkey=value) take precedence,
+ * so CI can change browser, headless mode or URLs without editing files.
+ */
+public final class ConfigReader {
+
+    private static final Properties PROPERTIES = new Properties();
 
     static {
         try (InputStream input = ConfigReader.class.getClassLoader().getResourceAsStream("config.properties")) {
             if (input == null) {
-                throw new RuntimeException("was not found config.properties");
+                throw new IllegalStateException("config.properties was not found on the classpath");
             }
-            properties.load(input);
+            PROPERTIES.load(input);
         } catch (IOException e) {
-            throw new RuntimeException("upload issue config.properties", e);
+            throw new IllegalStateException("Could not load config.properties", e);
         }
     }
 
-    public static String getProperty(String key) {
-        return properties.getProperty(key);
+    private ConfigReader() {
+    }
+
+    public static String get(String key) {
+        String value = System.getProperty(key, PROPERTIES.getProperty(key));
+        if (value == null) {
+            throw new IllegalArgumentException("Missing configuration key: " + key);
+        }
+        return value.trim();
     }
 
     public static String getBaseUrl() {
-        return getProperty("base.url");
+        return get("base.url");
+    }
+
+    public static String getApiBaseUrl() {
+        return get("api.base.url");
     }
 
     public static String getBrowser() {
-        return getProperty("browser");
+        return get("browser").toLowerCase();
+    }
+
+    public static boolean isHeadless() {
+        return Boolean.parseBoolean(get("headless"));
     }
 
     public static int getTimeout() {
-        return Integer.parseInt(getProperty("timeout"));
+        return Integer.parseInt(get("timeout"));
     }
-
 }
